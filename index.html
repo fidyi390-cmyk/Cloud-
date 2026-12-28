@@ -196,6 +196,101 @@
         alert("Welcome to the Student Cloud Hosting Project!");
     }
 </script>
+<script type="module">
 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+
+// Firebase Configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyAY2KbGBXK_sHII5DR_CiX3D12mBzTW5EA",
+    authDomain: "cloud-hosting-project-3bad1.firebaseapp.com",
+    projectId: "cloud-hosting-project-3bad1",
+    storageBucket: "cloud-hosting-project-3bad1.firebasestorage.app",
+    messagingSenderId: "839919455652",
+    appId: "1:839919455652:web:3b3ed2b211d05d11720531"
+};
+
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+
+// Save student data
+const form = document.getElementById("studentForm");
+
+form.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const name = document.getElementById("studentName").value.trim();
+
+    const code = document.getElementById("testCode").value.trim();
+
+    const status = document.getElementById("status");
+
+    try {
+
+        await addDoc(collection(db, "students"), {
+
+            studentName: name,
+
+            testCode: code,
+
+            platform: "Firebase",
+
+            createdAt: serverTimestamp()
+
+        });
+
+        status.textContent = "Data saved successfully!";
+
+        form.reset();
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent = "Error: " + error.message;
+
+    }
+
+});
+
+
+// Display saved students
+onSnapshot(collection(db, "students"), (snapshot) => {
+
+    const list = document.getElementById("studentsList");
+
+    list.innerHTML = "";
+
+    snapshot.forEach((doc) => {
+
+        const data = doc.data();
+
+        const item = document.createElement("p");
+
+        item.textContent =
+            "Name: " + data.studentName +
+            " | Code: " + data.testCode;
+
+        list.appendChild(item);
+
+    });
+
+});
+
+</script>
 </body>
 </html>
